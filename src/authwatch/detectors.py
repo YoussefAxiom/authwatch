@@ -2,16 +2,28 @@
 
 from __future__ import annotations
 
-from collections import defaultdict, deque
+from collections import Counter, defaultdict
 from datetime import timedelta
 
 from .models import Event, EventKind, Finding, Severity
 
 
 def _windows(events: list[Event], window: timedelta):
-    """Yield (key, events-in-window) for every event, using a sliding window."""
-    for index, event in enumerate(events):
-        yield event, [other for other in events[index:] if other.timestamp - event.timestamp <= window]
+    """Yield (start, end) index pairs for every event, two pointers, linear in len(events).
+
+    ``events[start:end]`` is exactly the set of events no later than ``window`` after
+    ``events[start]``. Indices are yielded rather than slices so the scan costs the same
+    on a 100-line sample log and on a 100 MB one; callers slice only what they report.
+    """
+    total = len(events)
+    end = 0
+    for start in range(total):
+        if end < start:
+            end = start
+        limit = events[start].timestamp + window
+        while end < total and events[end].timestamp <= limit:
+            end += 1
+        yield start, end
 
 
 def brute_force(events: list[Event], *, threshold: int = 5, window: timedelta = timedelta(minutes=5)) -> list[Finding]:
@@ -27,12 +39,13 @@ def brute_force(events: list[Event], *, threshold: int = 5, window: timedelta = 
     findings: list[Finding] = []
     for ip, failures in by_ip.items():
         failures.sort(key=lambda event: event.timestamp)
-        best: list[Event] = []
-        for start, bucket in _windows(failures, window):
-            if len(bucket) >= threshold and len(bucket) > len(best):
-                best = bucket
+        best_start = best_end = 0
+        for start, end in _windows(failures, window):
+            if end - start >= threshold and end - start > best_end - best_start:
+                best_start, best_end = start, end
 
-        if best:
+        if best_end > best_start:
+            best = failures[best_start:best_end]
             findings.append(Finding(
                 rule="brute_force",
                 severity=Severity.HIGH,
@@ -58,13 +71,37 @@ def username_spray(events: list[Event], *, threshold: int = 5, window: timedelta
     findings: list[Finding] = []
     for ip, failures in by_ip.items():
         failures.sort(key=lambda event: event.timestamp)
-        best: list[Event] = []
-        for _, bucket in _windows(failures, window):
-            users = {event.user for event in bucket if event.user}
-            if len(users) >= threshold and len(bucket) > len(best):
-                best = bucket
 
-        if best:
+        # The window that matters is the one with the most distinct usernames, not the
+        # one with the most lines: 200 retries of one username is a brute force, 6
+        # different usernames is a spray.
+        counts: Counter[str] = Counter()
+        distinct: set[str] = set()
+        best_users, best_start, best_end = 0, 0, 0
+        end = 0
+        for start, event in enumerate(failures):
+            if end < start:
+                end = start
+            limit = event.timestamp + window
+            while end < len(failures) and failures[end].timestamp <= limit:
+                user = failures[end].user
+                if user:
+                    counts[user] += 1
+                    distinct.add(user)
+                end += 1
+
+            if len(distinct) >= threshold and len(distinct) > best_users:
+                best_users, best_start, best_end = len(distinct), start, end
+
+            user = event.user
+            if user:
+                counts[user] -= 1
+                if counts[user] <= 0:
+                    del counts[user]
+                    distinct.discard(user)
+
+        if best_users:
+            best = failures[best_start:best_end]
             users = sorted({event.user for event in best if event.user})
             findings.append(Finding(
                 rule="username_spray",
@@ -96,8 +133,11 @@ def success_after_failures(events: list[Event], *, failures: int = 3, window: ti
             continue
 
         window_start = event.timestamp - window
+        # Only password failures on the login path count. A sudo failure is a different
+        # question (privilege escalation after login) and must not inflate this one.
         prior = [other for other in ordered[:index]
-                 if other.is_failure and other.user == event.user and other.timestamp >= window_start]
+                 if other.kind == EventKind.FAILED_PASSWORD and other.user == event.user
+                 and other.timestamp >= window_start]
 
         if len(prior) >= failures:
             findings.append(Finding(

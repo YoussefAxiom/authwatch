@@ -8,7 +8,7 @@ than one that reports what it could not read.
 from __future__ import annotations
 
 import re
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from .models import Event, EventKind
 
@@ -95,7 +95,7 @@ def parse_lines(lines: list[str], reference_year: int | None = None) -> ParseRes
     previous: datetime | None = None
 
     if reference_year is None:
-        reference_year = datetime.utcnow().year
+        reference_year = datetime.now(timezone.utc).year
 
     for line in lines:
         event = parse_line(line, reference_year, previous)

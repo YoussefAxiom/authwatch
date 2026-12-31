@@ -1,0 +1,36 @@
+Jan  5 06:18:00 web01 sshd[2101]: Accepted publickey for youssef from 192.0.2.37 port 51673 ssh2
+Jan  5 06:36:00 web01 sshd[2101]: Accepted publickey for mona from 192.0.2.24 port 51620 ssh2
+Jan  5 06:58:00 web01 sshd[2101]: Accepted publickey for ahmed from 192.0.2.16 port 51289 ssh2
+Jan  5 08:12:28 web01 sshd[2210]: Failed password for root from 203.0.113.5 port 40000 ssh2
+Jan  5 08:12:55 web01 sshd[2210]: Failed password for root from 203.0.113.5 port 40001 ssh2
+Jan  5 08:13:12 web01 sshd[2210]: Failed password for root from 203.0.113.5 port 40002 ssh2
+Jan  5 08:13:27 web01 sshd[2210]: Failed password for root from 203.0.113.5 port 40003 ssh2
+Jan  5 08:13:53 web01 sshd[2210]: Failed password for root from 203.0.113.5 port 40004 ssh2
+Jan  5 08:14:14 web01 sshd[2210]: Failed password for root from 203.0.113.5 port 40005 ssh2
+Jan  5 08:14:30 web01 sshd[2210]: Failed password for root from 203.0.113.5 port 40006 ssh2
+Jan  5 08:14:44 web01 sshd[2210]: Failed password for root from 203.0.113.5 port 40007 ssh2
+Jan  5 08:14:57 web01 sshd[2210]: Failed password for root from 203.0.113.5 port 40008 ssh2
+Jan  5 08:15:17 web01 sshd[2210]: Accepted password for root from 203.0.113.5 port 40200 ssh2
+Jan  5 10:03:49 db01 sshd[3301]: Failed password for invalid user admin from 198.51.100.77 port 50406 ssh2
+Jan  5 10:04:49 db01 sshd[3301]: Failed password for invalid user test from 198.51.100.77 port 50464 ssh2
+Jan  5 10:05:39 db01 sshd[3301]: Failed password for invalid user oracle from 198.51.100.77 port 50757 ssh2
+Jan  5 10:06:28 db01 sshd[3301]: Failed password for invalid user postgres from 198.51.100.77 port 50666 ssh2
+Jan  5 10:07:03 db01 sshd[3301]: Failed password for invalid user ubuntu from 198.51.100.77 port 50639 ssh2
+Jan  5 10:07:33 db01 sshd[3301]: Failed password for invalid user pi from 198.51.100.77 port 50852 ssh2
+Jan  5 10:08:19 db01 sshd[3301]: Failed password for invalid user git from 198.51.100.77 port 50065 ssh2
+Jan  5 11:30:21 web01 sshd[4410]: Invalid user guest0 from 192.0.2.200 port 55000
+Jan  5 11:30:42 web01 sshd[4410]: Invalid user guest1 from 192.0.2.200 port 55001
+Jan  5 11:31:08 web01 sshd[4410]: Invalid user guest2 from 192.0.2.200 port 55002
+Jan  5 11:31:35 web01 sshd[4410]: Invalid user guest3 from 192.0.2.200 port 55003
+Jan  5 11:32:14 web01 sshd[4410]: Invalid user guest4 from 192.0.2.200 port 55004
+Jan  5 11:32:34 web01 sshd[4410]: Invalid user guest5 from 192.0.2.200 port 55005
+Jan  5 11:33:08 web01 sshd[4410]: Invalid user guest6 from 192.0.2.200 port 55006
+Jan  5 11:33:38 web01 sshd[4410]: Invalid user guest7 from 192.0.2.200 port 55007
+Jan  5 11:34:12 web01 sshd[4410]: Invalid user guest8 from 192.0.2.200 port 55008
+Jan  5 11:34:50 web01 sshd[4410]: Invalid user guest9 from 192.0.2.200 port 55009
+Jan  5 11:35:16 web01 sshd[4410]: Invalid user guest10 from 192.0.2.200 port 550010
+Jan  5 11:35:52 web01 sshd[4410]: Invalid user guest11 from 192.0.2.200 port 550011
+Jan  5 14:22:00 web01 sshd[5100]: Failed password for mona from 192.0.2.15 port 51339 ssh2
+Jan  5 14:34:00 web01 sshd[5100]: Failed password for mona from 192.0.2.15 port 51755 ssh2
+Jan  5 15:02:00 web01 sudo: pam_unix(sudo:auth): authentication failure; logname=youssef uid=1000 euid=0 tty=/dev/pts/1 ruser=youssef rhost=  user=youssef
+Jan  5 15:40:00 web01 sshd[5200]: Connection closed by authenticating user mona 192.0.2.15 port 51234 [preauth]

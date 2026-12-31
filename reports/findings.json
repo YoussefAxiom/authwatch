@@ -1,0 +1,92 @@
+{
+  "tool": "authwatch",
+  "log": "data/sample/auth.log",
+  "reference_year": 2026,
+  "events_parsed": 35,
+  "lines_skipped": 1,
+  "first_event": "2026-01-05 06:18:00",
+  "last_event": "2026-01-05 15:02:00",
+  "summary": {
+    "findings": 5,
+    "high": 2,
+    "medium": 2,
+    "low": 1
+  },
+  "findings": [
+    {
+      "rule": "brute_force",
+      "severity": "high",
+      "title": "9 failed logins from one address inside 5 minutes",
+      "subject": "203.0.113.5",
+      "count": 9,
+      "first_seen": "2026-01-05 08:12:28",
+      "last_seen": "2026-01-05 08:14:57",
+      "evidence": [
+        "Jan  5 08:12:28 web01 sshd[2210]: Failed password for root from 203.0.113.5 port 40000 ssh2",
+        "Jan  5 08:12:55 web01 sshd[2210]: Failed password for root from 203.0.113.5 port 40001 ssh2",
+        "Jan  5 08:13:12 web01 sshd[2210]: Failed password for root from 203.0.113.5 port 40002 ssh2"
+      ],
+      "advice": "Block the address, and disable password authentication for internet-facing SSH."
+    },
+    {
+      "rule": "success_after_failures",
+      "severity": "high",
+      "title": "successful login for root after 9 failures",
+      "subject": "root",
+      "count": 9,
+      "first_seen": "2026-01-05 08:12:28",
+      "last_seen": "2026-01-05 08:15:17",
+      "evidence": [
+        "Jan  5 08:12:28 web01 sshd[2210]: Failed password for root from 203.0.113.5 port 40000 ssh2",
+        "Jan  5 08:14:57 web01 sshd[2210]: Failed password for root from 203.0.113.5 port 40008 ssh2",
+        "Jan  5 08:15:17 web01 sshd[2210]: Accepted password for root from 203.0.113.5 port 40200 ssh2"
+      ],
+      "advice": "Treat the session as compromised until proven otherwise: rotate credentials and check what the account did next."
+    },
+    {
+      "rule": "username_spray",
+      "severity": "medium",
+      "title": "12 different usernames tried from one address",
+      "subject": "192.0.2.200",
+      "count": 12,
+      "first_seen": "2026-01-05 11:30:21",
+      "last_seen": "2026-01-05 11:35:52",
+      "evidence": [
+        "Jan  5 11:30:21 web01 sshd[4410]: Invalid user guest0 from 192.0.2.200 port 55000",
+        "Jan  5 11:30:42 web01 sshd[4410]: Invalid user guest1 from 192.0.2.200 port 55001",
+        "Jan  5 11:31:08 web01 sshd[4410]: Invalid user guest2 from 192.0.2.200 port 55002"
+      ],
+      "advice": "Rate-limit SSH and use fail2ban-style blocking; a per-user lockout will not stop this."
+    },
+    {
+      "rule": "username_spray",
+      "severity": "medium",
+      "title": "7 different usernames tried from one address",
+      "subject": "198.51.100.77",
+      "count": 7,
+      "first_seen": "2026-01-05 10:03:49",
+      "last_seen": "2026-01-05 10:08:19",
+      "evidence": [
+        "Jan  5 10:03:49 db01 sshd[3301]: Failed password for invalid user admin from 198.51.100.77 port 50406 ssh2",
+        "Jan  5 10:04:49 db01 sshd[3301]: Failed password for invalid user test from 198.51.100.77 port 50464 ssh2",
+        "Jan  5 10:05:39 db01 sshd[3301]: Failed password for invalid user oracle from 198.51.100.77 port 50757 ssh2"
+      ],
+      "advice": "Rate-limit SSH and use fail2ban-style blocking; a per-user lockout will not stop this."
+    },
+    {
+      "rule": "invalid_user_burst",
+      "severity": "low",
+      "title": "12 attempts with usernames that do not exist",
+      "subject": "192.0.2.200",
+      "count": 12,
+      "first_seen": "2026-01-05 11:30:21",
+      "last_seen": "2026-01-05 11:35:52",
+      "evidence": [
+        "Jan  5 11:30:21 web01 sshd[4410]: Invalid user guest0 from 192.0.2.200 port 55000",
+        "Jan  5 11:30:42 web01 sshd[4410]: Invalid user guest1 from 192.0.2.200 port 55001",
+        "Jan  5 11:31:08 web01 sshd[4410]: Invalid user guest2 from 192.0.2.200 port 55002"
+      ],
+      "advice": "Low priority on its own; it confirms the host is being scanned."
+    }
+  ]
+}

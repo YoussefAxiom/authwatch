@@ -1,0 +1,37 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install
+        run: pip install -e ".[dev]"
+
+      - name: Test
+        run: pytest
+
+      - name: Analyse the sample log and keep the report
+        run: |
+          set +e
+          authwatch analyze data/sample/auth.log --year 2026 --json reports/findings.json
+          code=$?
+          set -e
+          test "$code" -eq 1 || { echo "expected exit 1 because the sample contains a high finding, got $code"; exit 1; }
+          python -c "import json;d=json.load(open('reports/findings.json'));assert d['summary']['high']==2, d['summary']"
+          echo "findings report verified"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: authwatch-findings
+          path: reports/findings.json
